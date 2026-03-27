@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Seller Discovery Questionnaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a18;
+    --ink-mid: #4a4a46;
+    --ink-soft: #8a8a84;
+    --ink-ghost: #c4c4bc;
+    --paper: #faf9f6;
+    --paper-warm: #f4f2ec;
+    --paper-border: #e4e2da;
+    --accent: #8b6f47;
+    --accent-light: #f0ead8;
+    --success: #4a7c59;
+    --radius: 4px;
+    --radius-lg: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-weight: 300;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── Header ── */
+  .site-header {
+    border-bottom: 1px solid var(--paper-border);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .agent-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: 0.04em;
+  }
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-track {
+    width: 140px;
+    height: 1px;
+    background: var(--paper-border);
+    position: relative;
+  }
+  .progress-fill {
+    position: absolute;
+    left: 0; top: 0;
+    height: 1px;
+    background: var(--accent);
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .progress-pct {
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: 0.06em;
+    min-width: 32px;
+  }
+
+  /* ── Layout ── */
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 64px 40px 100px;
+  }
+
+  /* ── Intro ── */
+  .intro {
+    margin-bottom: 56px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--paper-border);
+  }
+  .intro-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .intro-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+  .intro-body {
+    font-size: 15px;
+    color: var(--ink-mid);
+    line-height: 1.75;
+    max-width: 540px;
+  }
+  .intro-body strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* ── Sections ── */
+  .section {
+    margin-bottom: 56px;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: rise 0.5s ease forwards;
+  }
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.10s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.20s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+  .section:nth-child(6) { animation-delay: 0.30s; }
+
+  @keyframes rise {
+    to { opacity: 1; transform: none; }
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--paper-border);
+  }
+  .sec-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  .sec-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .sec-sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 3px;
+  }
+
+  /* ── Form fields ── */
+  .field-group { margin-bottom: 28px; }
+  .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+  .field-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+
+  label.qlabel {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    font-weight: 400;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--ink-ghost);
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  select,
+  textarea {
+    width: 100%;
+    font-family: 'Jost', sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--paper-border);
+    padding: 10px 0;
+    outline: none;
+    transition: border-color 0.2s;
+    letter-spacing: 0.01em;
+    -webkit-appearance: none;
+    border-radius: 0;
+  }
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  input[type="email"]:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--accent);
+  }
+  input::placeholder,
+  textarea::placeholder { color: var(--ink-ghost); }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='5' viewBox='0 0 10 5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0l5 5 5-5z' fill='%238a8a84'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 4px center;
+    padding-right: 24px;
+    cursor: pointer;
+  }
+  select option { background: var(--paper); color: var(--ink); }
+
+  /* dollar prefix */
+  .money-wrap { position: relative; }
+  .money-prefix {
+    position: absolute;
+    left: 0;
+    top: 10px;
+    font-size: 15px;
+    color: var(--ink-soft);
+    font-weight: 300;
+    pointer-events: none;
+  }
+  .money-wrap input { padding-left: 14px; }
+
+  /* ── Chips ── */
+  .chip-set { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+  .chip {
+    padding: 7px 16px;
+    border: 1px solid var(--paper-border);
+    border-radius: 100px;
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--ink-mid);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    background: transparent;
+    letter-spacing: 0.02em;
+  }
+  .chip:hover { border-color: var(--ink-ghost); color: var(--ink); }
+  .chip.on {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  /* ── Scale ── */
+  .scale-wrap { margin-top: 2px; }
+  .scale-row { display: flex; gap: 6px; }
+  .scale-btn {
+    flex: 1;
+    padding: 10px 0;
+    border: 1px solid var(--paper-border);
+    border-radius: var(--radius);
+    font-family: 'Jost', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    user-select: none;
+    background: transparent;
+  }
+  .scale-btn:hover { border-color: var(--ink-ghost); color: var(--ink); }
+  .scale-btn.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent); font-weight: 400; }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-ghost); margin-top: 6px; }
+
+  /* ── Holding cost callout ── */
+  .hc-callout {
+    background: var(--accent-light);
+    border-left: 2px solid var(--accent);
+    padding: 14px 18px;
+    margin: 0 0 28px;
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.6;
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .hc-callout strong { color: var(--ink); font-weight: 500; }
+
+  .holding-gate { display: none; }
+  .holding-gate.visible { display: block; }
+
+  .monthly-total {
+    border: 1px solid var(--paper-border);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    background: var(--paper-warm);
+  }
+  .mt-label { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+  .mt-sub { font-size: 11px; color: var(--ink-ghost); margin-top: 3px; }
+  .mt-amount { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 400; color: var(--ink); }
+
+  /* ── Submit ── */
+  .submit-zone { margin-top: 40px; padding-top: 40px; border-top: 1px solid var(--paper-border); }
+  .submit-note { font-size: 13px; color: var(--ink-soft); margin-bottom: 20px; line-height: 1.7; }
+  .submit-btn {
+    display: inline-block;
+    padding: 16px 48px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .submit-btn:hover { background: var(--accent); }
+  .submit-btn:active { transform: scale(0.98); }
+
+  /* ── Thank you ── */
+  .thankyou {
+    display: none;
+    text-align: center;
+    padding: 80px 40px;
+  }
+  .ty-mark {
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    color: var(--accent);
+    font-size: 20px;
+  }
+  .ty-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    font-weight: 300;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+  .ty-body { font-size: 15px; color: var(--ink-mid); line-height: 1.75; max-width: 440px; margin: 0 auto 40px; }
+  .ty-summary {
+    max-width: 500px;
+    margin: 0 auto;
+    text-align: left;
+    border-top: 1px solid var(--paper-border);
+    padding-top: 28px;
+  }
+  .ty-sum-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 16px; }
+  .ty-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--paper-border);
+    font-size: 14px;
+  }
+  .ty-row-key { color: var(--ink-soft); }
+  .ty-row-val { color: var(--ink); font-weight: 400; text-align: right; }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .site-header { padding: 18px 24px; }
+    .page { padding: 44px 24px 80px; }
+    .intro-title { font-size: 32px; }
+    .field-grid-2, .field-grid-3 { grid-template-columns: 1fr; }
+    .progress-wrap { display: none; }
+    .mt-amount { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="agent-name">Your Agent Name</div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+    <span class="progress-pct" id="prog-pct">0%</span>
+  </div>
+</header>
+
+<main class="page" id="main-form">
+
+  <!-- Intro -->
+  <div class="intro">
+    <div class="intro-eyebrow">Pre-listing questionnaire</div>
+    <h1 class="intro-title">Let's prepare<br>your sale properly.</h1>
+    <p class="intro-body">
+      Before we meet, I'd like to understand your situation in depth so I can arrive with a precise market analysis, a realistic net sheet, and a strategy built around <strong>your</strong> goals — not a generic pitch.<br><br>
+      This takes about 5 minutes. Everything you share is held in strict confidence.
+    </p>
+  </div>
+
+  <!-- Section 1: Property -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">01 —</div>
+      <div>
+        <div class="sec-title">The property</div>
+        <div class="sec-sub">Just what I can't pull from public record</div>
+      </div>
+    </div>
+
+    <div class="field-grid-2">
+      <div>
+        <label class="qlabel">Property address</label>
+        <input type="text" placeholder="123 Elm Street" data-field="address"/>
+      </div>
+      <div>
+        <label class="qlabel">City & ZIP</label>
+        <input type="text" placeholder="Grapevine, TX 76051" data-field="cityzip"/>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel">Renovations or upgrades in the last 5 years</label>
+      <textarea placeholder="e.g. New roof 2023, full kitchen remodel 2022, HVAC replaced 2021, fresh exterior paint…" data-field="updates"></textarea>
+      <p class="hint">Buyers and appraisers notice everything — even what you've forgotten about.</p>
+    </div>
+  </div>
+
+  <!-- Section 2: Financials -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">02 —</div>
+      <div>
+        <div class="sec-title">Your financial picture</div>
+        <div class="sec-sub">Shapes your net sheet and negotiating strategy</div>
+      </div>
+    </div>
+
+    <div class="field-grid-2">
+      <div>
+        <label class="qlabel">Approximate mortgage balance</label>
+        <div class="money-wrap">
+          <span class="money-prefix">$</span>
+          <input type="text" placeholder="280,000" data-field="mortgagebal"/>
+        </div>
+        <p class="hint">Confidential — used only to calculate your estimated proceeds.</p>
+      </div>
+      <div>
+        <label class="qlabel">Price you have in mind</label>
+        <div class="money-wrap">
+          <span class="money-prefix">$</span>
+          <input type="text" placeholder="550,000 or 'not sure'" data-field="targetprice"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel">Any liens, HOA issues, or title concerns to flag?</label>
+      <select data-field="liens">
+        <option value="">Select…</option>
+        <option>No — none that I'm aware of</option>
+        <option>Yes — I'll share details at our meeting</option>
+        <option>Not sure — worth checking</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Section 3: Motivation & Timeline -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">03 —</div>
+      <div>
+        <div class="sec-title">Motivation & timeline</div>
+        <div class="sec-sub">The "why" shapes everything — pricing, strategy, timing</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel">Primary reason for selling</label>
+      <div class="chip-set" id="chips-reason">
+        <div class="chip" data-val="Upsizing">Upsizing</div>
+        <div class="chip" data-val="Downsizing">Downsizing</div>
+        <div class="chip" data-val="Relocating">Job relocation</div>
+        <div class="chip" data-val="Lifestyle change">Lifestyle change</div>
+        <div class="chip" data-val="Divorce or estate">Divorce / estate</div>
+        <div class="chip" data-val="Investment exit">Investment exit</div>
+        <div class="chip" data-val="Financial">Financial reasons</div>
+        <div class="chip" data-val="Other">Other</div>
+      </div>
+      <input type="hidden" data-field="reason" id="fld-reason"/>
+    </div>
+
+    <div class="field-grid-2">
+      <div>
+        <label class="qlabel">Ideal go-to-market date</label>
+        <select data-field="gomarket">
+          <option value="">Select…</option>
+          <option>ASAP — within 2 weeks</option>
+          <option>Within 30 days</option>
+          <option>30–60 days</option>
+          <option>60–90 days</option>
+          <option>3–6 months out</option>
+          <option>Just exploring right now</option>
+        </select>
+      </div>
+      <div>
+        <label class="qlabel">Do you need to sell before buying your next home?</label>
+        <select data-field="sellbuy">
+          <option value="">Select…</option>
+          <option>Yes — sale must close first</option>
+          <option>No — can close simultaneously</option>
+          <option>Already have next home secured</option>
+          <option>Not buying — renting or other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel">What matters most to you in this sale?</label>
+      <div class="chip-set" id="chips-priority">
+        <div class="chip" data-val="Highest price">Highest price</div>
+        <div class="chip" data-val="Speed">Speed of sale</div>
+        <div class="chip" data-val="Certainty">Clean, certain close</div>
+        <div class="chip" data-val="Flexible timing">Flexible timing</div>
+        <div class="chip" data-val="Minimal disruption">Minimal disruption</div>
+      </div>
+      <input type="hidden" data-field="priority" id="fld-priority"/>
+      <p class="hint">Select all that apply — this tells me how to structure our strategy.</p>
+    </div>
+  </div>
+
+  <!-- Section 4: The Home -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">04 —</div>
+      <div>
+        <div class="sec-title">The home's best story</div>
+        <div class="sec-sub">What no data source can tell me</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel">What would you tell the ideal buyer about this neighborhood?</label>
+      <textarea placeholder="The thing that can't be Googled — schools, neighbors, the Sunday farmer's market two blocks away…" data-field="neighborhood"></textarea>
+      <p class="hint">This becomes the voice of your listing. You know it better than I do.</p>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel">Anything that needs attention before we go to market?</label>
+      <div class="chip-set" id="chips-repairs">
+        <div class="chip" data-val="Nothing significant">Nothing significant</div>
+        <div class="chip" data-val="Cosmetic touch-ups">Cosmetic touch-ups</div>
+        <div class="chip" data-val="Landscaping">Landscaping</div>
+        <div class="chip" data-val="HVAC">HVAC / mechanicals</div>
+        <div class="chip" data-val="Roof">Roof</div>
+        <div class="chip" data-val="Foundation">Foundation</div>
+        <div class="chip" data-val="Other">Other</div>
+      </div>
+      <input type="hidden" data-field="repairs" id="fld-repairs"/>
+      <p class="hint">Honesty here prevents surprises at inspection — and protects your price.</p>
+    </div>
+  </div>
+
+  <!-- Section 5: Holding Costs -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">05 —</div>
+      <div>
+        <div class="sec-title">Holding costs</div>
+        <div class="sec-sub">Every month unsold has a real dollar cost — let's know yours</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel">Have you already moved out or purchased another home?</label>
+      <div class="chip-set" id="chips-vacant">
+        <div class="chip" data-val="Yes — already moved out">Yes — already moved out</div>
+        <div class="chip" data-val="Yes — bought another home">Yes — bought another home</div>
+        <div class="chip" data-val="Moving out soon">Moving out soon</div>
+        <div class="chip" data-val="Still living there">Still living there</div>
+      </div>
+      <input type="hidden" data-field="vacant" id="fld-vacant"/>
+    </div>
+
+    <div class="holding-gate" id="holding-gate">
+      <div class="hc-callout">
+        I'll automatically pull your estimated <strong>mortgage interest</strong> and <strong>property taxes</strong> from available data. I just need the costs below that aren't publicly accessible — so I can show you your true monthly exposure at our meeting.
+      </div>
+
+      <div class="field-grid-2">
+        <div>
+          <label class="qlabel">Homeowners insurance (monthly)</label>
+          <div class="money-wrap">
+            <span class="money-prefix">$</span>
+            <input type="number" min="0" placeholder="175" data-field="insurance" class="hc-input" data-label="Insurance"/>
+          </div>
+          <p class="hint">Annual premium ÷ 12. Find it on your declarations page.</p>
+        </div>
+        <div>
+          <label class="qlabel">HOA dues (monthly)</label>
+          <div class="money-wrap">
+            <span class="money-prefix">$</span>
+            <input type="number" min="0" placeholder="0" data-field="hoa" class="hc-input" data-label="HOA"/>
+          </div>
+          <p class="hint">Enter 0 if not applicable.</p>
+        </div>
+      </div>
+
+      <div class="field-grid-2">
+        <div>
+          <label class="qlabel">Electric & gas (monthly avg)</label>
+          <div class="money-wrap">
+            <span class="money-prefix">$</span>
+            <input type="number" min="0" placeholder="190" data-field="electric" class="hc-input" data-label="Electric/gas"/>
+          </div>
+          <p class="hint">Use a recent bill or seasonal average.</p>
+        </div>
+        <div>
+          <label class="qlabel">Water, sewer & trash (monthly)</label>
+          <div class="money-wrap">
+            <span class="money-prefix">$</span>
+            <input type="number" min="0" placeholder="70" data-field="water" class="hc-input" data-label="Water/sewer"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-grid-2">
+        <div>
+          <label class="qlabel">Lawn & pool maintenance (monthly)</label>
+          <div class="money-wrap">
+            <span class="money-prefix">$</span>
+            <input type="number" min="0" placeholder="120" data-field="lawn" class="hc-input" data-label="Lawn/pool"/>
+          </div>
+          <p class="hint">Critical if the home is vacant — it still has to show well.</p>
+        </div>
+        <div>
+          <label class="qlabel">Security or alarm (monthly)</label>
+          <div class="money-wrap">
+            <span class="money-prefix">$</span>
+            <input type="number" min="0" placeholder="40" data-field="security" class="hc-input" data-label="Security"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="qlabel">Any other recurring costs? (storage, internet you're keeping on, etc.)</label>
+        <div class="money-wrap">
+          <span class="money-prefix">$</span>
+          <input type="number" min="0" placeholder="0" data-field="othercosts" class="hc-input" data-label="Other"/>
+        </div>
+      </div>
+
+      <div class="monthly-total">
+        <div>
+          <div class="mt-label">Your out-of-pocket holding costs</div>
+          <div class="mt-sub">Per month · not including mortgage interest or taxes</div>
+        </div>
+        <div class="mt-amount" id="hc-total">$0</div>
+      </div>
+
+      <div class="field-group" style="margin-top: 24px;">
+        <label class="qlabel">How long do you think it could realistically take to sell?</label>
+        <select data-field="monthsonmarket">
+          <option value="">Select…</option>
+          <option value="1">1 month</option>
+          <option value="2">2 months</option>
+          <option value="3">3 months</option>
+          <option value="4-6">4–6 months</option>
+          <option value="6+">6+ months</option>
+        </select>
+        <p class="hint">I'll build out the full cost exposure scenario at our meeting.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: Qualifying -->
+  <div class="section">
+    <div class="sec-head">
+      <div class="sec-num">06 —</div>
+      <div>
+        <div class="sec-title">A few final things</div>
+        <div class="sec-sub">So I can show up to our meeting fully prepared</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel">Will all decision makers be at our meeting?</label>
+      <select data-field="decisionmakers">
+        <option value="">Select…</option>
+        <option>Yes — everyone will be present</option>
+        <option>No — one person joining by phone or video</option>
+        <option>No — I'll share information with them after</option>
+      </select>
+      <p class="hint">Selling is a big decision — I want to make sure everyone's questions get answered.</p>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel">Have you met with any other agents?</label>
+      <select data-field="otheragents">
+        <option value="">Select…</option>
+        <option>No — you're the first</option>
+        <option>Yes — one other agent</option>
+        <option>Yes — two or more agents</option>
+        <option>Still scheduling interviews</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel" style="margin-bottom: 12px;">How confident are you in your price expectations?</label>
+      <div class="scale-wrap">
+        <div class="scale-row" id="scale-price">
+          <div class="scale-btn" data-val="1">1</div>
+          <div class="scale-btn" data-val="2">2</div>
+          <div class="scale-btn" data-val="3">3</div>
+          <div class="scale-btn" data-val="4">4</div>
+          <div class="scale-btn" data-val="5">5</div>
+        </div>
+        <div class="scale-labels"><span>Very unsure</span><span>Very confident</span></div>
+      </div>
+      <input type="hidden" data-field="priceconfidence" id="fld-priceconf"/>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel" style="margin-bottom: 12px;">How would you rate your urgency to sell?</label>
+      <div class="scale-wrap">
+        <div class="scale-row" id="scale-urgency">
+          <div class="scale-btn" data-val="1">1</div>
+          <div class="scale-btn" data-val="2">2</div>
+          <div class="scale-btn" data-val="3">3</div>
+          <div class="scale-btn" data-val="4">4</div>
+          <div class="scale-btn" data-val="5">5</div>
+        </div>
+        <div class="scale-labels"><span>Just exploring</span><span>Must sell now</span></div>
+      </div>
+      <input type="hidden" data-field="urgency" id="fld-urgency"/>
+    </div>
+
+    <div class="field-group">
+      <label class="qlabel">Anything else I should know before we sit down?</label>
+      <textarea placeholder="Timing constraints, sensitive circumstances, things that didn't fit above — nothing is too small." data-field="notes"></textarea>
+    </div>
+
+    <div class="submit-zone">
+      <p class="submit-note">
+        Once you submit, I'll review everything before our meeting and build your analysis around what you've shared here. You'll hear from me to confirm our appointment time.
+      </p>
+      <button class="submit-btn" onclick="handleSubmit()">Submit questionnaire</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- Thank you -->
+<div class="thankyou" id="thankyou">
+  <div class="ty-mark">✓</div>
+  <h2 class="ty-title">Thank you.</h2>
+  <p class="ty-body">I'll review everything you've shared before we meet and arrive prepared with a full analysis, a holding cost breakdown, and a strategy tailored to your situation.</p>
+  <div class="ty-summary" id="ty-summary"></div>
+</div>
+
+<script>
+  // ── Chip groups ──
+  function initChips(groupId, fieldId, multi) {
+    const grp = document.getElementById(groupId);
+    const fld = document.getElementById(fieldId);
+    if (!grp || !fld) return;
+    const chips = grp.querySelectorAll('.chip');
+    const sel = new Set();
+    chips.forEach(c => {
+      c.addEventListener('click', () => {
+        const v = c.dataset.val;
+        if (!multi) { chips.forEach(x => x.classList.remove('on')); sel.clear(); }
+        if (sel.has(v)) { sel.delete(v); c.classList.remove('on'); }
+        else { sel.add(v); c.classList.add('on'); }
+        fld.value = [...sel].join(', ');
+        tick();
+      });
+    });
+  }
+
+  // ── Scales ──
+  function initScale(scaleId, fieldId) {
+    const row = document.getElementById(scaleId);
+    const fld = document.getElementById(fieldId);
+    if (!row || !fld) return;
+    row.querySelectorAll('.scale-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        row.querySelectorAll('.scale-btn').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        fld.value = b.dataset.val;
+        tick();
+      });
+    });
+  }
+
+  // ── Progress ──
+  function tick() {
+    const all = document.querySelectorAll('[data-field]');
+    let n = 0;
+    all.forEach(f => { if (f.value && f.value.trim()) n++; });
+    const pct = Math.round((n / all.length) * 100);
+    document.getElementById('prog').style.width = pct + '%';
+    document.getElementById('prog-pct').textContent = pct + '%';
+  }
+
+  // ── Holding cost total ──
+  function calcHC() {
+    const ids = ['insurance','hoa','electric','water','lawn','security','othercosts'];
+    let t = 0;
+    ids.forEach(id => {
+      const el = document.querySelector('[data-field="' + id + '"]');
+      t += el ? (parseFloat(el.value) || 0) : 0;
+    });
+    document.getElementById('hc-total').textContent = '$' + Math.round(t).toLocaleString();
+  }
+
+  // ── Vacant gate ──
+  function initVacantGate() {
+    const grp = document.getElementById('chips-vacant');
+    const gate = document.getElementById('holding-gate');
+    grp.querySelectorAll('.chip').forEach(c => {
+      c.addEventListener('click', () => {
+        const show = c.dataset.val !== 'Still living there';
+        gate.classList.toggle('visible', show);
+      });
+    });
+  }
+
+  // ── Submit ──
+  function handleSubmit() {
+    const data = {};
+    document.querySelectorAll('[data-field]').forEach(f => { data[f.dataset.field] = f.value; });
+
+    const hcIds = ['insurance','hoa','electric','water','lawn','security','othercosts'];
+    let hcTotal = 0;
+    hcIds.forEach(k => { hcTotal += parseFloat(data[k] || 0); });
+
+    const rows = [
+      ['Property', [data.address, data.cityzip].filter(Boolean).join(', ')],
+      ['Target price', data.targetprice ? '$' + data.targetprice : ''],
+      ['Reason for selling', data.reason],
+      ['Timeline to market', data.gomarket],
+      ['Occupancy', data.vacant],
+      hcTotal > 0 ? ['Monthly holding costs (ex. P&I + taxes)', '$' + Math.round(hcTotal).toLocaleString() + ' / mo'] : null,
+      ['Top priority', data.priority],
+      ['Urgency (1–5)', data.urgency],
+      ['Price confidence (1–5)', data.priceconfidence],
+      ['All decision makers present', data.decisionmakers],
+      ['Other agents interviewed', data.otheragents],
+    ].filter(r => r && r[1]);
+
+    const summary = document.getElementById('ty-summary');
+    summary.innerHTML = '<div class="ty-sum-label">Your responses at a glance</div>' +
+      rows.map(([k,v]) =>
+        `<div class="ty-row"><span class="ty-row-key">${k}</span><span class="ty-row-val">${v}</span></div>`
+      ).join('');
+
+    document.getElementById('main-form').style.display = 'none';
+    document.getElementById('thankyou').style.display = 'block';
+    document.getElementById('prog').style.width = '100%';
+    document.getElementById('prog-pct').textContent = '100%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Init ──
+  initChips('chips-reason', 'fld-reason', false);
+  initChips('chips-priority', 'fld-priority', true);
+  initChips('chips-repairs', 'fld-repairs', true);
+  initChips('chips-vacant', 'fld-vacant', false);
+  initScale('scale-price', 'fld-priceconf');
+  initScale('scale-urgency', 'fld-urgency');
+  initVacantGate();
+
+  document.querySelectorAll('.hc-input').forEach(el => {
+    el.addEventListener('input', () => { calcHC(); tick(); });
+  });
+  document.querySelectorAll('input[type="text"], select, textarea').forEach(el => {
+    el.addEventListener('input', tick);
+    el.addEventListener('change', tick);
+  });
+</script>
+</body>
+</html>
